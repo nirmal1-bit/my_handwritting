@@ -3,12 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assignment Maker – Realistic Handwriting Generator</title>
+    <title>Assignment Maker – Realistic Handwriting & AI Response Renderer</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✍️</text></svg>">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <!-- KaTeX CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+    
+    <!-- Highlight.js CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    
+    <!-- PDF rendering libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <!-- App Styles -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/controls.css">
     <link rel="stylesheet" href="css/page.css">
+    <link rel="stylesheet" href="css/renderer.css">
     <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
@@ -49,14 +61,46 @@
 
         <!-- ── Text Input & Actions ── -->
         <div class="textarea-actions">
-            <button class="action-link" id="loadSampleBtn" type="button">📋 Load Sample</button>
-            <button class="action-link" id="clearBtn" type="button">🗑️ Clear</button>
+            <button class="action-link" id="loadSampleBtn" type="button" title="Load sample handwritten text">📋 Load Assignment</button>
+            <button class="action-link" id="loadAiSampleBtn" type="button" title="Load AI response with Markdown, math equations & code">🧪 Load AI Math Sample</button>
+            <button class="action-link" id="clearBtn" type="button" title="Clear text area">🗑️ Clear</button>
         </div>
         <div class="textarea-wrapper">
-            <textarea id="contentInput" placeholder="Paste your assignment content here... (Ctrl+Enter to generate)"></textarea>
+            <textarea id="contentInput" placeholder="Paste assignment or AI response here... (Ctrl+Enter to generate)"></textarea>
             <div class="textarea-info">
                 <span id="wordCount">0 words</span>
                 <span id="charCount">0 chars</span>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════ -->
+        <!-- SECTION: Markdown & LaTeX Rendering -->
+        <!-- ═══════════════════════════════════ -->
+        <div class="control-section">
+            <div class="section-header">
+                <div class="section-header-left">
+                    <span class="section-icon">🧩</span>
+                    <h3>Markdown & LaTeX</h3>
+                </div>
+                <span class="section-chevron">▼</span>
+            </div>
+            <div class="section-body">
+                <!-- Render Markdown -->
+                <div class="control-row">
+                    <label>Render Markdown</label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="enableMarkdown" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <!-- Render LaTeX -->
+                <div class="control-row">
+                    <label>Render LaTeX (KaTeX)</label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="enableLatex" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
             </div>
         </div>
 
@@ -164,6 +208,22 @@
                         <span class="range-badge">88px</span>
                     </div>
                 </div>
+                <!-- Right Margin -->
+                <div class="control-row">
+                    <label>Right Margin</label>
+                    <div class="range-wrapper">
+                        <input type="range" id="rightMargin" min="20" max="120" value="30" step="2" data-suffix="px">
+                        <span class="range-badge">30px</span>
+                    </div>
+                </div>
+                <!-- Handwriting edge variation -->
+                <div class="control-row">
+                    <label>Uneven Left & Right Edges</label>
+                    <div class="range-wrapper">
+                        <input type="range" id="edgeVariation" min="0" max="30" value="0" step="1" data-suffix="px">
+                        <span class="range-badge">0px</span>
+                    </div>
+                </div>
                 <!-- Text Tilt -->
                 <div class="control-row">
                     <label>Text Tilt (Slant)</label>
@@ -174,9 +234,9 @@
                 </div>
                 <!-- Line Jitter / Realism Humanizer -->
                 <div class="control-row">
-                    <label>Human Jitter</label>
+                    <label>Baseline Wobble</label>
                     <div class="range-wrapper">
-                        <input type="range" id="lineJitter" min="0" max="2.5" value="0.5" step="0.1" data-suffix="px">
+                        <input type="range" id="lineJitter" min="0" max="8" value="0.5" step="0.1" data-suffix="px">
                         <span class="range-badge">0.5px</span>
                     </div>
                 </div>
@@ -195,6 +255,17 @@
                 <span class="section-chevron">▼</span>
             </div>
             <div class="section-body">
+                <!-- Paper Size -->
+                <div class="control-row">
+                    <label for="paperSize">Paper Size</label>
+                    <div class="control-input">
+                        <select id="paperSize">
+                            <option value="a4" selected>A4</option>
+                            <option value="a4-blank">A4 Blank White</option>
+                            <option value="letter">US Letter</option>
+                        </select>
+                    </div>
+                </div>
                 <!-- Paper Color -->
                 <div class="control-row">
                     <label>Paper Color</label>
@@ -360,9 +431,12 @@
 
 <!-- ── Preview Panel ── -->
 <main class="preview-panel">
-    <!-- Zoom & Fit preview toolbar -->
+    <!-- View Switcher & Zoom Toolbar -->
     <div class="preview-toolbar">
-        <div class="preview-header" style="margin-bottom: 0;">Preview</div>
+        <div class="preview-tabs">
+            <button class="preview-tab-btn active" id="tabPaper" type="button" title="View as handwritten lined notebook">📝 Handwritten Paper</button>
+            <button class="preview-tab-btn" id="tabChatgpt" type="button" title="View as ChatGPT-style AI response with Markdown & LaTeX">💬 ChatGPT View</button>
+        </div>
         <div class="zoom-controls">
             <button class="zoom-btn" id="zoomOutBtn" title="Zoom Out">−</button>
             <span class="zoom-label" id="zoomLabel">100%</span>
@@ -371,12 +445,22 @@
         </div>
     </div>
 
+    <!-- Handwritten pages container -->
     <div id="pagesContainer">
         <div class="empty-preview">
             <div class="empty-icon">📝</div>
-            <p>Paste your content in the text area or click <strong>Load Sample</strong> and hit <strong>Generate</strong> to see your handwritten pages.</p>
+            <p>Paste your content in the text area or click <strong>Load Assignment</strong> and hit <strong>Generate</strong> to see your handwritten pages.</p>
         </div>
     </div>
+
+    <!-- ChatGPT-style Markdown & LaTeX response container -->
+    <div id="chatgptContainer" style="display: none; width: 100%;">
+        <div class="empty-preview">
+            <div class="empty-icon">💬</div>
+            <p>Paste AI-generated content or click <strong>Load AI Math Sample</strong> to preview ChatGPT-style Markdown & LaTeX rendering.</p>
+        </div>
+    </div>
+
     <div class="footer">Made with <span>❤️</span> by Assignment Maker</div>
 </main>
 
@@ -391,7 +475,15 @@
 <!-- ── Toast Container ── -->
 <div class="toast-container"></div>
 
-<!-- ── Scripts ── -->
+<!-- ── Core Libraries ── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.9/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+<!-- ── App Scripts ── -->
+<script src="js/renderer.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/controls.js"></script>
 <script src="js/generator.js"></script>

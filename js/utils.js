@@ -4,8 +4,14 @@
 const PAGE_W_PX = 793.7;  // 210mm
 const PAGE_H_PX = 1122.5; // 297mm
 const DEFAULT_LEFT_MARGIN = 88;
-const RIGHT_MARGIN = 30;
 const BOTTOM_MARGIN = 50;
+
+function getPaperDimensions() {
+    const size = document.getElementById('paperSize')?.value || 'a4';
+    return size === 'letter'
+        ? { width: 816, height: 1056, widthMm: 215.9, heightMm: 279.4, format: 'letter' }
+        : { width: PAGE_W_PX, height: PAGE_H_PX, widthMm: 210, heightMm: 297, format: 'a4' };
+}
 
 // Canvas-based text measurement
 let measureCanvas = null;
@@ -23,8 +29,8 @@ function measureText(text, fontSize, wordSpacing, letterSpacing) {
 }
 
 // Word-wrap text into lines that fit content width
-function wrapText(text, fontSize, wordSpacing, letterSpacing, leftMargin = DEFAULT_LEFT_MARGIN) {
-    const contentWidth = PAGE_W_PX - leftMargin - RIGHT_MARGIN;
+function wrapText(text, fontSize, wordSpacing, letterSpacing, leftMargin = DEFAULT_LEFT_MARGIN, rightMargin = 30, edgeVariation = 0) {
+    const contentWidth = getPaperDimensions().width - leftMargin - rightMargin - edgeVariation * 2;
     const paragraphs = text.split('\n');
     const lines = [];
 
@@ -49,6 +55,56 @@ function wrapText(text, fontSize, wordSpacing, letterSpacing, leftMargin = DEFAU
         if (currentLine) lines.push(currentLine);
     }
     return lines;
+}
+
+// Convert Markdown into readable handwritten lines while retaining its structure.
+function markdownToHandwritingText(markdown) {
+    if (typeof marked === 'undefined' || typeof DOMParser === 'undefined') return markdown;
+
+    try {
+        const html = marked.parse(markdown, { gfm: true, breaks: true });
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const blocks = [];
+        const plain = node => (node.textContent || '').replace(/\s+/g, ' ').trim();
+
+        for (const node of doc.body.children) {
+            if (/^H[1-6]$/.test(node.tagName)) {
+                const heading = plain(node);
+                if (heading) blocks.push(heading.toUpperCase());
+            } else if (node.tagName === 'P') {
+                const value = plain(node);
+                if (value) blocks.push(value);
+            } else if (node.tagName === 'UL' || node.tagName === 'OL') {
+                [...node.children].forEach((item, index) => {
+                    const value = plain(item);
+                    if (value) blocks.push(`${node.tagName === 'OL' ? `${index + 1}.` : '•'} ${value}`);
+                });
+            } else if (node.tagName === 'TABLE') {
+                const rows = [...node.querySelectorAll('tr')].map(row =>
+                    [...row.querySelectorAll('th, td')].map(cell => plain(cell))
+                );
+                const headers = rows.shift() || [];
+                const rowBlocks = rows.filter(row => row.some(Boolean)).map(row =>
+                    row.map((value, index) => headers[index]
+                        ? `${headers[index]}: ${value}`
+                        : value
+                    ).filter(Boolean).join('\n')
+                );
+                if (rowBlocks.length) blocks.push(rowBlocks.join('\n\n'));
+            } else if (node.tagName === 'PRE') {
+                const code = node.textContent.trimEnd();
+                if (code) blocks.push(...code.split('\n'));
+            } else if (node.tagName === 'BLOCKQUOTE') {
+                const value = plain(node);
+                if (value) blocks.push(`“${value}”`);
+            }
+        }
+
+        return blocks.join('\n\n');
+    } catch (error) {
+        console.warn('Markdown conversion for handwriting failed; using plain text.', error);
+        return markdown;
+    }
 }
 
 // Count words and characters

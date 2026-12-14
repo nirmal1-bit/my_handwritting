@@ -23,14 +23,15 @@ function zoomFit() {
     const previewPanel = document.querySelector('.preview-panel');
     if (!previewPanel) return;
     const availableWidth = previewPanel.clientWidth - 48; // padding
-    const scale = Math.min(1.0, availableWidth / PAGE_W_PX);
+    const scale = Math.min(1.0, availableWidth / getPaperDimensions().width);
     setPreviewZoom(Math.max(0.4, Math.round(scale * 100) / 100));
 }
 
 function applyZoomToPages() {
+    const paper = getPaperDimensions();
     document.querySelectorAll('.page-scaler').forEach(scaler => {
-        scaler.style.width = `${PAGE_W_PX * currentZoom}px`;
-        scaler.style.height = `${PAGE_H_PX * currentZoom}px`;
+        scaler.style.width = `${paper.width * currentZoom}px`;
+        scaler.style.height = `${paper.height * currentZoom}px`;
         const page = scaler.querySelector('.page');
         if (page) {
             page.style.transform = `scale(${currentZoom})`;
@@ -39,13 +40,15 @@ function applyZoomToPages() {
 }
 
 function generateAssignment() {
-    const text = document.getElementById('contentInput').value;
-    if (!text.trim()) {
+    const sourceText = document.getElementById('contentInput').value;
+    if (!sourceText.trim()) {
         showToast('Please paste some content first!', 'error');
         return;
     }
 
     const s = getSettings();
+    const text = s.enableMarkdown ? markdownToHandwritingText(sourceText) : sourceText;
+    const paper = getPaperDimensions();
     const container = document.getElementById('pagesContainer');
     container.innerHTML = '';
 
@@ -53,10 +56,10 @@ function generateAssignment() {
     const emptyMsg = document.querySelector('.empty-preview');
     if (emptyMsg) emptyMsg.remove();
 
-    const lines = wrapText(text, s.fontSize, s.wordSpacing, s.letterSpacing, s.leftMargin);
+    const lines = wrapText(text, s.fontSize, s.wordSpacing, s.letterSpacing, s.leftMargin, s.rightMargin, s.edgeVariation);
 
     // Usable height
-    const usableHeight = PAGE_H_PX - s.topMargin - BOTTOM_MARGIN;
+    const usableHeight = paper.height - s.topMargin - BOTTOM_MARGIN;
 
     // Title spacing
     const titleText = s.titleText.trim();
@@ -83,8 +86,8 @@ function generateAssignment() {
     pageChunks.forEach((chunk, pageIdx) => {
         const scaler = document.createElement('div');
         scaler.className = 'page-scaler';
-        scaler.style.width = `${PAGE_W_PX * currentZoom}px`;
-        scaler.style.height = `${PAGE_H_PX * currentZoom}px`;
+        scaler.style.width = `${paper.width * currentZoom}px`;
+        scaler.style.height = `${paper.height * currentZoom}px`;
 
         const page = createPage(chunk, pageIdx + 1, pageChunks.length, s, pageIdx === 0);
         page.style.transform = `scale(${currentZoom})`;
@@ -95,11 +98,18 @@ function generateAssignment() {
 
     document.getElementById('downloadBtn').disabled = false;
     showToast(`Generated ${pageChunks.length} page${pageChunks.length > 1 ? 's' : ''}`, 'success');
+
+    if (typeof renderCurrentChatgptView === 'function') {
+        renderCurrentChatgptView();
+    }
 }
 
 function createPage(textLines, pageNum, totalPages, s, isFirstPage) {
     const page = document.createElement('div');
     page.className = 'page';
+    const paper = getPaperDimensions();
+    page.style.width = `${paper.width}px`;
+    page.style.height = `${paper.height}px`;
 
     // Paper color
     page.style.backgroundColor = s.paperColor;
@@ -167,7 +177,7 @@ function createPage(textLines, pageNum, totalPages, s, isFirstPage) {
     const linesContainer = document.createElement('div');
     linesContainer.className = 'lines-container';
     linesContainer.style.display = s.showRuledLines ? 'block' : 'none';
-    const usableHeight = PAGE_H_PX - s.topMargin - BOTTOM_MARGIN;
+    const usableHeight = getPaperDimensions().height - s.topMargin - BOTTOM_MARGIN;
     const totalLines = Math.floor(usableHeight / s.lineSpacing);
     for (let i = 0; i <= totalLines; i++) {
         const line = document.createElement('div');
@@ -207,6 +217,7 @@ function createPage(textLines, pageNum, totalPages, s, isFirstPage) {
     const content = document.createElement('div');
     content.className = 'page-content';
     content.style.left = `${leftMargin}px`;
+    content.style.right = `${s.rightMargin}px`;
 
     textLines.forEach((text, i) => {
         const lineEl = document.createElement('div');
@@ -217,6 +228,13 @@ function createPage(textLines, pageNum, totalPages, s, isFirstPage) {
         lineEl.style.opacity = s.inkOpacity;
         lineEl.style.wordSpacing = s.wordSpacing + 'px';
         lineEl.style.letterSpacing = s.letterSpacing + 'px';
+
+        // Vary each line's inset on both sides while keeping text within the page.
+        const seed = (pageNum * 7919 + i * 104729 + 17) % 65521;
+        const leftInset = s.edgeVariation ? (seed % 1000) / 1000 * s.edgeVariation : 0;
+        const rightInset = s.edgeVariation ? ((seed * 37) % 1000) / 1000 * s.edgeVariation : 0;
+        lineEl.style.left = `${leftInset}px`;
+        lineEl.style.right = `${rightInset}px`;
 
         // Deterministic baseline wobble for authentic handwriting
         const jitter = s.lineJitter ? Math.sin((pageNum * 50 + i) * 1.8) * s.lineJitter : 0;
@@ -298,7 +316,10 @@ function updateLiveStyles() {
 
         // Content left alignment
         const content = page.querySelector('.page-content');
-        if (content) content.style.left = `${leftMargin}px`;
+        if (content) {
+            content.style.left = `${leftMargin}px`;
+            content.style.right = `${s.rightMargin}px`;
+        }
 
         // Text lines
         page.querySelectorAll('.text-line').forEach(lineEl => {

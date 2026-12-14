@@ -1,0 +1,449 @@
+/* ── renderer.css – ChatGPT-Style Markdown & LaTeX Appearance ── */
+
+/* Preview Switcher Tabs in Toolbar */
+.preview-tabs {
+    display: flex;
+    align-items: center;
+    background: rgba(20, 20, 40, 0.6);
+    padding: 3px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-glass);
+    gap: 4px;
+}
+
+.preview-tab-btn {
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.preview-tab-btn:hover {
+    color: var(--text-primary);
+    background: rgba(102, 126, 234, 0.12);
+}
+
+.preview-tab-btn.active {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.35);
+}
+
+/* AI Message Card Container */
+.chatgpt-container {
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.chatgpt-card {
+    background: rgba(22, 22, 38, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    transition: border-color var(--transition);
+}
+
+.chatgpt-card:hover {
+    border-color: rgba(102, 126, 234, 0.3);
+}
+
+/* Card Header */
+.chatgpt-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: rgba(15, 15, 28, 0.6);
+    border-bottom: 1px solid var(--border-glass);
+}
+
+.chatgpt-card-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.chatgpt-card-brand .ai-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10a37f, #1a7f64);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: white;
+    box-shadow: 0 0 10px rgba(16, 163, 127, 0.3);
+}
+
+.chatgpt-card-brand .ai-title {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.chatgpt-card-brand .ai-badge {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 10px;
+    background: rgba(16, 163, 127, 0.15);
+    color: #10a37f;
+    border: 1px solid rgba(16, 163, 127, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.chatgpt-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chatgpt-action-btn {
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-glass);
+    background: var(--bg-glass);
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.chatgpt-action-btn:hover {
+    background: rgba(102, 126, 234, 0.15);
+    color: var(--text-primary);
+    border-color: rgba(102, 126, 234, 0.3);
+}
+
+/* Card Body - ChatGPT Typography & Formatting */
+.chatgpt-message {
+    padding: 24px 28px;
+    color: #ececf1;
+    font-size: 0.95rem;
+    line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    word-wrap: break-word;
+}
+
+/* Headings */
+.chatgpt-message h1,
+.chatgpt-message h2,
+.chatgpt-message h3,
+.chatgpt-message h4,
+.chatgpt-message h5,
+.chatgpt-message h6 {
+    color: #ffffff;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-top: 1.6rem;
+    margin-bottom: 0.8rem;
+}
+
+.chatgpt-message h1:first-child,
+.chatgpt-message h2:first-child,
+.chatgpt-message h3:first-child {
+    margin-top: 0;
+}
+
+.chatgpt-message h1 {
+    font-size: 1.65rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 0.4rem;
+}
+
+.chatgpt-message h2 {
+    font-size: 1.35rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding-bottom: 0.3rem;
+}
+
+.chatgpt-message h3 {
+    font-size: 1.15rem;
+}
+
+.chatgpt-message h4 {
+    font-size: 1rem;
+}
+
+/* Paragraphs */
+.chatgpt-message p {
+    margin-bottom: 1.1rem;
+}
+
+.chatgpt-message p:last-child {
+    margin-bottom: 0;
+}
+
+/* Strong & Emphasis */
+.chatgpt-message strong {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.chatgpt-message em {
+    color: #d1d5db;
+    font-style: italic;
+}
+
+/* Lists */
+.chatgpt-message ul,
+.chatgpt-message ol {
+    margin: 0.8rem 0 1.2rem 1.6rem;
+    padding: 0;
+}
+
+.chatgpt-message li {
+    margin: 0.35rem 0;
+    line-height: 1.65;
+}
+
+.chatgpt-message li > ul,
+.chatgpt-message li > ol {
+    margin-top: 0.3rem;
+    margin-bottom: 0.3rem;
+}
+
+/* Task lists */
+.chatgpt-message input[type="checkbox"] {
+    margin-right: 8px;
+    accent-color: var(--accent-primary);
+}
+
+/* Blockquotes */
+.chatgpt-message blockquote {
+    border-left: 3px solid var(--accent-primary);
+    background: rgba(102, 126, 234, 0.08);
+    margin: 1.2rem 0;
+    padding: 10px 18px;
+    border-radius: 0 8px 8px 0;
+    color: #d8b4fe;
+    font-style: italic;
+}
+
+.chatgpt-message blockquote p {
+    margin: 0.3rem 0;
+}
+
+/* Horizontal Rule */
+.chatgpt-message hr {
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    margin: 2rem 0;
+}
+
+/* Links */
+.chatgpt-message a {
+    color: #70a1ff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color var(--transition);
+}
+
+.chatgpt-message a:hover {
+    color: #99bbff;
+}
+
+/* Inline Code */
+.chatgpt-message :not(pre) > code {
+    background: rgba(110, 118, 129, 0.25);
+    color: #ff7b72;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', Consolas, monospace;
+    font-size: 0.88em;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Fenced Code Blocks with Header & Copy Button */
+.code-block-wrapper {
+    position: relative;
+    margin: 1.3rem 0;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #0d1117;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.code-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 14px;
+    background: #161b22;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: 'SF Mono', Consolas, monospace;
+    font-size: 0.74rem;
+    color: #8b949e;
+}
+
+.code-lang-label {
+    text-transform: lowercase;
+    font-weight: 600;
+}
+
+.copy-code-btn {
+    background: transparent;
+    border: none;
+    color: #8b949e;
+    cursor: pointer;
+    font-size: 0.74rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    transition: all var(--transition);
+}
+
+.copy-code-btn:hover {
+    color: #e6edf3;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.copy-code-btn.copied {
+    color: #3fb950;
+}
+
+.code-block-wrapper pre {
+    margin: 0;
+    padding: 16px;
+    overflow-x: auto;
+    background: #0d1117;
+    font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', Consolas, monospace;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    -webkit-overflow-scrolling: touch;
+}
+
+.code-block-wrapper code {
+    background: transparent !important;
+    padding: 0 !important;
+    border: none !important;
+    font-family: inherit;
+    font-size: inherit;
+    color: #e6edf3;
+}
+
+/* Responsive Tables */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    margin: 1.4rem 0;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    -webkit-overflow-scrolling: touch;
+}
+
+.chatgpt-message table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    text-align: left;
+}
+
+.chatgpt-message th,
+.chatgpt-message td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.chatgpt-message th:last-child,
+.chatgpt-message td:last-child {
+    border-right: none;
+}
+
+.chatgpt-message th {
+    background: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.chatgpt-message tr:last-child td {
+    border-bottom: none;
+}
+
+.chatgpt-message tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+/* ── KaTeX Mathematical Equations ── */
+.chatgpt-message .katex-display {
+    margin: 1.4rem 0;
+    padding: 12px 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    text-align: center;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    -webkit-overflow-scrolling: touch;
+}
+
+.chatgpt-message .katex-display > .katex {
+    display: inline-block;
+    max-width: 100%;
+    text-align: initial;
+    color: #ffffff;
+}
+
+.chatgpt-message .katex {
+    font-size: 1.05em;
+    text-rendering: auto;
+    color: inherit;
+}
+
+.chatgpt-message .katex-html {
+    overflow-x: visible;
+}
+
+/* Raw preformatted fallback when Markdown/LaTeX is disabled */
+.raw-rendered-text {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: inherit;
+    line-height: 1.7;
+    color: #d1d5db;
+}
+
+/* Info Banner for Status when Markdown or LaTeX is toggled */
+.rendering-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: rgba(102, 126, 234, 0.12);
+    color: var(--accent-primary);
+    border: 1px solid rgba(102, 126, 234, 0.25);
+}

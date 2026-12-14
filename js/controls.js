@@ -9,7 +9,8 @@ const PRESETS = {
         vignette: 0, lineJitter: 0.5, paperColor: '#fdfaf5', paperTexture: 'none',
         inkOpacity: 1, textTilt: 0, marginLineColor: '#dc5050', showMarginLines: true,
         showRuledLines: true, lineColor: '#96a0af', pageBorderRadius: 0,
-        headerStyle: 'datepage', dateText: '', titleText: '', showPageNumber: true
+        headerStyle: 'datepage', dateText: '', titleText: '', showPageNumber: true,
+        enableMarkdown: true, enableLatex: true
     },
     exam: {
         label: '📝 Exam Paper',
@@ -18,7 +19,8 @@ const PRESETS = {
         vignette: 0, lineJitter: 0.3, paperColor: '#ffffff', paperTexture: 'clean',
         inkOpacity: 1, textTilt: 0, marginLineColor: '#dc5050', showMarginLines: true,
         showRuledLines: true, lineColor: '#b0b8c4', pageBorderRadius: 0,
-        headerStyle: 'datepage', dateText: '', titleText: '', showPageNumber: true
+        headerStyle: 'datepage', dateText: '', titleText: '', showPageNumber: true,
+        enableMarkdown: true, enableLatex: true
     },
     clean: {
         label: '🧻 Clean Sheet',
@@ -27,7 +29,8 @@ const PRESETS = {
         vignette: 0, lineJitter: 0, paperColor: '#ffffff', paperTexture: 'clean',
         inkOpacity: 0.95, textTilt: 0, marginLineColor: '#dc5050', showMarginLines: false,
         showRuledLines: false, lineColor: '#96a0af', pageBorderRadius: 4,
-        headerStyle: 'none', dateText: '', titleText: '', showPageNumber: true
+        headerStyle: 'none', dateText: '', titleText: '', showPageNumber: true,
+        enableMarkdown: true, enableLatex: true
     },
     vintage: {
         label: '📜 Vintage',
@@ -36,7 +39,8 @@ const PRESETS = {
         vignette: 0.35, lineJitter: 1.2, paperColor: '#f0e6d0', paperTexture: 'parchment',
         inkOpacity: 0.85, textTilt: -1, marginLineColor: '#a06030', showMarginLines: true,
         showRuledLines: true, lineColor: '#b09878', pageBorderRadius: 2,
-        headerStyle: 'dateonly', dateText: '', titleText: '', showPageNumber: true
+        headerStyle: 'dateonly', dateText: '', titleText: '', showPageNumber: true,
+        enableMarkdown: true, enableLatex: true
     }
 };
 
@@ -48,6 +52,9 @@ const PEN_PRESETS = {
     pencil: { color: '#3d3d3d', opacity: 0.8 },
     red: { color: '#a71d2a', opacity: 1.0 }
 };
+
+// Currently active view: 'paper' | 'chatgpt'
+let currentActiveView = 'paper';
 
 // Get all control values as settings object
 function getSettings() {
@@ -68,6 +75,8 @@ function getSettings() {
         letterSpacing: parseFloat(val('letterSpacing', 0)),
         topMargin: parseInt(val('topMargin', 80)),
         leftMargin: parseInt(val('leftMargin', 88)),
+        rightMargin: parseInt(val('rightMargin', 30)),
+        edgeVariation: parseInt(val('edgeVariation', 0)),
         brightness: parseFloat(val('brightness', 1.0)),
         contrast: parseFloat(val('contrast', 1.0)),
         vignette: parseFloat(val('vignette', 0)),
@@ -85,7 +94,82 @@ function getSettings() {
         dateText: val('dateText', ''),
         titleText: val('titleText', ''),
         showPageNumber: checked('showPageNumber', true),
+        enableMarkdown: checked('enableMarkdown', true),
+        enableLatex: checked('enableLatex', true),
     };
+}
+
+// Switch between Handwritten Paper view and ChatGPT AI view
+function switchView(viewName) {
+    currentActiveView = viewName;
+    const tabPaper = document.getElementById('tabPaper');
+    const tabChatgpt = document.getElementById('tabChatgpt');
+    const pagesContainer = document.getElementById('pagesContainer');
+    const chatgptContainer = document.getElementById('chatgptContainer');
+    const zoomControls = document.querySelector('.zoom-controls');
+
+    if (viewName === 'chatgpt') {
+        if (tabPaper) tabPaper.classList.remove('active');
+        if (tabChatgpt) tabChatgpt.classList.add('active');
+        if (pagesContainer) pagesContainer.style.display = 'none';
+        if (chatgptContainer) chatgptContainer.style.display = 'block';
+        if (zoomControls) zoomControls.style.display = 'none';
+
+        // Render ChatGPT view immediately
+        renderCurrentChatgptView();
+    } else {
+        if (tabChatgpt) tabChatgpt.classList.remove('active');
+        if (tabPaper) tabPaper.classList.add('active');
+        if (chatgptContainer) chatgptContainer.style.display = 'none';
+        if (pagesContainer) pagesContainer.style.display = 'flex';
+        if (zoomControls) zoomControls.style.display = 'flex';
+    }
+}
+
+// Render the ChatGPT container with current content and options
+function renderCurrentChatgptView() {
+    const chatgptContainer = document.getElementById('chatgptContainer');
+    if (!chatgptContainer) return;
+
+    const text = document.getElementById('contentInput') ? document.getElementById('contentInput').value : '';
+    const s = getSettings();
+
+    // Render inside chatgpt-card wrapper
+    chatgptContainer.innerHTML = `
+        <div class="chatgpt-container">
+            <div class="chatgpt-card">
+                <div class="chatgpt-card-header">
+                    <div class="chatgpt-card-brand">
+                        <div class="ai-avatar">🤖</div>
+                        <span class="ai-title">Assistant Response</span>
+                        <span class="ai-badge">${s.enableMarkdown ? 'Markdown' : 'Raw'}${s.enableLatex ? ' + LaTeX' : ''}</span>
+                    </div>
+                    <div class="chatgpt-card-actions">
+                        <button class="chatgpt-action-btn" id="copyAllResponseBtn" type="button">📋 Copy Text</button>
+                    </div>
+                </div>
+                <div id="aiMessageBody"></div>
+            </div>
+        </div>
+    `;
+
+    const aiMessageBody = document.getElementById('aiMessageBody');
+    renderAIMessage(text, aiMessageBody, {
+        enableMarkdown: s.enableMarkdown,
+        enableLatex: s.enableLatex
+    });
+
+    // Copy all response button handler
+    const copyAllBtn = document.getElementById('copyAllResponseBtn');
+    if (copyAllBtn) {
+        copyAllBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(text).then(() => {
+                copyAllBtn.textContent = '✓ Copied!';
+                setTimeout(() => { copyAllBtn.textContent = '📋 Copy Text'; }, 2000);
+                showToast('Copied response text', 'success');
+            });
+        });
+    }
 }
 
 // Apply a preset
@@ -126,6 +210,9 @@ function applyPreset(presetName) {
     setVal('dateText', preset.dateText || '');
     setVal('titleText', preset.titleText || '');
     setChecked('showPageNumber', preset.showPageNumber !== false);
+
+    if (preset.enableMarkdown !== undefined) setChecked('enableMarkdown', preset.enableMarkdown);
+    if (preset.enableLatex !== undefined) setChecked('enableLatex', preset.enableLatex);
 
     updateAllBadges();
     updateAllSwatches();
@@ -171,10 +258,13 @@ let layoutDebounceTimer = null;
 function triggerLayoutUpdate() {
     clearTimeout(layoutDebounceTimer);
     layoutDebounceTimer = setTimeout(() => {
-        const hasPages = document.querySelectorAll('#pagesContainer .page').length > 0;
         const text = document.getElementById('contentInput').value.trim();
-        if (hasPages && text) {
-            generateAssignment();
+        if (text) {
+            if (currentActiveView === 'chatgpt') {
+                renderCurrentChatgptView();
+            } else {
+                generateAssignment();
+            }
         }
     }, 350);
 }
@@ -188,6 +278,13 @@ function initControls() {
         });
     });
 
+    // View switcher tabs
+    const tabPaper = document.getElementById('tabPaper');
+    const tabChatgpt = document.getElementById('tabChatgpt');
+
+    if (tabPaper) tabPaper.addEventListener('click', () => switchView('paper'));
+    if (tabChatgpt) tabChatgpt.addEventListener('click', () => switchView('chatgpt'));
+
     // Range slider badge updates & live style sync
     document.querySelectorAll('input[type="range"]').forEach(input => {
         const badge = input.parentElement.querySelector('.range-badge');
@@ -198,11 +295,10 @@ function initControls() {
             if (badge) badge.textContent = input.value + suffix;
 
             // Direct visual updates
-            const liveAttrs = ['brightness', 'contrast', 'vignette', 'inkOpacity', 'textTilt', 'lineJitter', 'pageBorderRadius'];
+            const liveAttrs = ['brightness', 'contrast', 'vignette', 'inkOpacity', 'textTilt', 'pageBorderRadius'];
             if (liveAttrs.includes(input.id)) {
                 updateLiveStyles();
             } else {
-                // Layout updates
                 triggerLayoutUpdate();
             }
         });
@@ -222,17 +318,55 @@ function initControls() {
         });
     });
 
+    // Markdown & LaTeX toggles
+    const enableMarkdownToggle = document.getElementById('enableMarkdown');
+    const enableLatexToggle = document.getElementById('enableLatex');
+
+    if (enableMarkdownToggle) {
+        enableMarkdownToggle.addEventListener('change', () => {
+            const enabled = enableMarkdownToggle.checked;
+            showToast(`Markdown rendering ${enabled ? 'enabled' : 'disabled'}`, 'info');
+            if (currentActiveView === 'chatgpt') {
+                renderCurrentChatgptView();
+            } else {
+                triggerLayoutUpdate();
+            }
+        });
+    }
+
+    if (enableLatexToggle) {
+        enableLatexToggle.addEventListener('change', () => {
+            const enabled = enableLatexToggle.checked;
+            showToast(`LaTeX math rendering ${enabled ? 'enabled' : 'disabled'}`, 'info');
+            if (currentActiveView === 'chatgpt') {
+                renderCurrentChatgptView();
+            } else {
+                triggerLayoutUpdate();
+            }
+        });
+    }
+
     // Checkboxes (toggles) & selects live sync
     document.querySelectorAll('.sidebar input[type="checkbox"]').forEach(cb => {
-        cb.addEventListener('change', () => {
-            updateLiveStyles();
-        });
+        if (cb.id !== 'enableMarkdown' && cb.id !== 'enableLatex') {
+            cb.addEventListener('change', () => {
+                updateLiveStyles();
+            });
+        }
     });
 
     document.querySelectorAll('.sidebar select').forEach(sel => {
         sel.addEventListener('change', () => {
             if (sel.id === 'paperTexture') {
                 updateLiveStyles();
+            } else if (sel.id === 'paperSize' && sel.value === 'a4-blank') {
+                setChecked('showMarginLines', false);
+                setChecked('showRuledLines', false);
+                setChecked('showPageNumber', false);
+                setVal('paperColor', '#ffffff');
+                setVal('paperTexture', 'clean');
+                setVal('headerStyle', 'none');
+                triggerLayoutUpdate();
             } else {
                 triggerLayoutUpdate();
             }
@@ -323,6 +457,27 @@ function initControls() {
         });
     }
 
+    // AI Math & Code Sample loader
+    const loadAiSampleBtn = document.getElementById('loadAiSampleBtn');
+    if (loadAiSampleBtn) {
+        loadAiSampleBtn.addEventListener('click', () => {
+            if (textarea && typeof AI_MATH_SAMPLE !== 'undefined') {
+                textarea.value = AI_MATH_SAMPLE;
+                const counts = countText(textarea.value);
+                if (wordCount) wordCount.textContent = counts.words + ' words';
+                if (charCount) charCount.textContent = counts.chars + ' chars';
+
+                const titleInput = document.getElementById('titleText');
+                if (titleInput) titleInput.value = 'Optimization Algorithms in Deep Learning';
+
+                // Automatically switch to ChatGPT view to showcase formatting & math
+                switchView('chatgpt');
+                generateAssignment();
+                showToast('Loaded AI Math & Code test sample!', 'success');
+            }
+        });
+    }
+
     // Clear content button
     const clearBtn = document.getElementById('clearBtn');
     if (clearBtn) {
@@ -335,9 +490,18 @@ function initControls() {
                 document.getElementById('pagesContainer').innerHTML = `
                     <div class="empty-preview">
                         <div class="empty-icon">📝</div>
-                        <p>Paste your content in the text area and click <strong>Generate</strong> to see your handwritten pages here.</p>
+                        <p>Paste your content in the text area or click <strong>Load Sample</strong> and hit <strong>Generate</strong> to see your handwritten pages.</p>
                     </div>
                 `;
+                const chatgptContainer = document.getElementById('chatgptContainer');
+                if (chatgptContainer) {
+                    chatgptContainer.innerHTML = `
+                        <div class="empty-preview">
+                            <div class="empty-icon">💬</div>
+                            <p>Paste AI-generated content or click <strong>Load AI Math Sample</strong> to preview ChatGPT-style Markdown & LaTeX rendering.</p>
+                        </div>
+                    `;
+                }
                 document.getElementById('downloadBtn').disabled = true;
                 showToast('Cleared content', 'info');
             }
