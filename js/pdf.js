@@ -1,6 +1,11 @@
 // ── pdf.js – PDF download logic ──
 
 async function downloadPDF() {
+    if (window.location.protocol === 'file:') {
+        showToast('Open the app at http://127.0.0.1:8000 to export PDFs.', 'error');
+        return;
+    }
+
     const pages = [...document.querySelectorAll('#pagesContainer .page')];
     if (!pages.length) {
         showToast('Generate pages first!', 'error');

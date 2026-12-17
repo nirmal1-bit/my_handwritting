@@ -23,7 +23,7 @@ A modern, browser-based handwriting assignment generator and ChatGPT-style Markd
 - **Responsive Tables & Long Math**: Markdown tables and long display equations scroll horizontally without breaking on mobile screens.
 
 ### 2. 📝 Realistic Handwriting Generator
-- Renders text using custom handwriting font (`MyHandwriting.ttf`) on lined paper.
+- Renders text using the custom MyHandwriting font, with lowercase “i” glyphs in standard Arial.
 - Real-time adjustment controls:
   - **Paper & Lighting**: Brightness, Contrast, Scanner Vignette, Paper Color, Textures (*Grain, Parchment, Clean White*), Border Radius.
   - **Humanizer**: Baseline Jitter (0–2.5px) mimicking natural handwriting wobbles.
@@ -40,7 +40,9 @@ A modern, browser-based handwriting assignment generator and ChatGPT-style Markd
 ├── index.html                   Main entry point
 ├── assets/
 │   └── fonts/
-│       └── MyHandwriting.ttf    Custom handwriting font
+│       └── MyHandwriting.ttf        Main handwriting font
+│   └── images/
+│       └── nepali-bedsheet.png      Camera-scan surface texture
 ├── css/
 │   ├── style.css                Global layout, buttons, toolbar, toasts
 │   ├── controls.css             Sidebar, collapsible sections, custom switches

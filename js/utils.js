@@ -18,10 +18,18 @@ let measureCanvas = null;
 function measureText(text, fontSize, wordSpacing, letterSpacing) {
     if (!measureCanvas) measureCanvas = document.createElement('canvas');
     const ctx = measureCanvas.getContext('2d');
-    ctx.font = `${fontSize}px MyHandwriting, cursive`;
+    const handwritingFont = `${fontSize}px MyHandwriting, cursive`;
+    const alternateIFont = `${fontSize}px Arial, sans-serif`;
+    ctx.font = handwritingFont;
     let width = 0;
     for (let i = 0; i < text.length; i++) {
-        width += ctx.measureText(text[i]).width;
+        if (text[i] === 'i') {
+            ctx.font = alternateIFont;
+            width += ctx.measureText(text[i]).width;
+        } else {
+            width += ctx.measureText(text[i]).width;
+        }
+        ctx.font = handwritingFont;
         if (i < text.length - 1) width += letterSpacing;
         if (text[i] === ' ') width += wordSpacing;
     }
@@ -92,8 +100,10 @@ function markdownToHandwritingText(markdown) {
                 );
                 if (rowBlocks.length) blocks.push(rowBlocks.join('\n\n'));
             } else if (node.tagName === 'PRE') {
-                const code = node.textContent.trimEnd();
-                if (code) blocks.push(...code.split('\n'));
+                const codeLines = node.textContent.split('\n')
+                    .map(line => line.trim())
+                    .filter(Boolean);
+                if (codeLines.length) blocks.push(codeLines.join('\n'));
             } else if (node.tagName === 'BLOCKQUOTE') {
                 const value = plain(node);
                 if (value) blocks.push(`“${value}”`);

@@ -1,7 +1,7 @@
 /* ── Global Styles ── */
 @font-face {
     font-family: 'MyHandwriting';
-    src: url('../assets/fonts/MyHandwriting.ttf') format('truetype');
+    src: url('../assets/fonts/MyHandwriting.ttf?v=4') format('truetype');
     font-weight: normal;
     font-style: normal;
 }
@@ -305,6 +305,37 @@ body::before {
     page-break-after: always;
     page-break-inside: avoid;
     transition: border-radius var(--transition);
+}
+
+.page {
+    background: #83b5b0 url('../assets/images/nepali-bedsheet.png?v=2') center / cover no-repeat;
+}
+
+.paper-sheet {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    transform-origin: center;
+    overflow: hidden;
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.paper-sheet::before {
+    content: '';
+    position: absolute;
+    z-index: 11;
+    inset: 0 auto 0 0;
+    width: 14px;
+    pointer-events: none;
+    background: linear-gradient(90deg,
+        rgba(38, 31, 22, 0.22) 0,
+        rgba(255, 255, 255, 0.28) 4px,
+        transparent 14px);
+}
+
+.focus-blur-layer {
+    z-index: 12;
+    pointer-events: none;
 }
 
 /* Margin lines */

@@ -4,40 +4,40 @@
 const PRESETS = {
     notebook: {
         label: '📓 Notebook',
-        fontSize: 22, lineSpacing: 32, inkColor: '#1a1a6e', wordSpacing: 4,
-        letterSpacing: 0, topMargin: 80, leftMargin: 88, brightness: 1, contrast: 1,
-        vignette: 0, lineJitter: 0.5, paperColor: '#fdfaf5', paperTexture: 'none',
-        inkOpacity: 1, textTilt: 0, marginLineColor: '#dc5050', showMarginLines: true,
+        fontSize: 22, lineSpacing: 32, lineSpacingVariation: 40, edgeVariation: 18, inkColor: '#1a1a6e', wordSpacing: 4,
+        letterSpacing: 0, wordSpacingVariation: 40, topMargin: 80, leftMargin: 88, brightness: 1, contrast: 1,
+        vignette: 0, scanStrength: 28, focusBlur: 0.8, lineJitter: 0.5, paperColor: '#fdfaf5', paperTexture: 'none',
+        inkOpacity: 1, textTilt: 0, characterVariation: 45, marginLineColor: '#dc5050', showMarginLines: true,
         showRuledLines: true, lineColor: '#96a0af', pageBorderRadius: 0,
         headerStyle: 'datepage', dateText: '', titleText: '', showPageNumber: true,
         enableMarkdown: true, enableLatex: true
     },
     exam: {
         label: '📝 Exam Paper',
-        fontSize: 20, lineSpacing: 30, inkColor: '#0a1128', wordSpacing: 3,
-        letterSpacing: 0.5, topMargin: 90, leftMargin: 90, brightness: 1.05, contrast: 1.05,
-        vignette: 0, lineJitter: 0.3, paperColor: '#ffffff', paperTexture: 'clean',
-        inkOpacity: 1, textTilt: 0, marginLineColor: '#dc5050', showMarginLines: true,
+        fontSize: 20, lineSpacing: 30, lineSpacingVariation: 20, edgeVariation: 12, inkColor: '#0a1128', wordSpacing: 3,
+        letterSpacing: 0.5, wordSpacingVariation: 30, topMargin: 90, leftMargin: 90, brightness: 1.05, contrast: 1.05,
+        vignette: 0, scanStrength: 18, focusBlur: 0.35, lineJitter: 0.3, paperColor: '#ffffff', paperTexture: 'clean',
+        inkOpacity: 1, textTilt: 0, characterVariation: 35, marginLineColor: '#dc5050', showMarginLines: true,
         showRuledLines: true, lineColor: '#b0b8c4', pageBorderRadius: 0,
         headerStyle: 'datepage', dateText: '', titleText: '', showPageNumber: true,
         enableMarkdown: true, enableLatex: true
     },
     clean: {
         label: '🧻 Clean Sheet',
-        fontSize: 24, lineSpacing: 34, inkColor: '#222244', wordSpacing: 5,
-        letterSpacing: 0, topMargin: 70, leftMargin: 70, brightness: 1.1, contrast: 1,
-        vignette: 0, lineJitter: 0, paperColor: '#ffffff', paperTexture: 'clean',
-        inkOpacity: 0.95, textTilt: 0, marginLineColor: '#dc5050', showMarginLines: false,
+        fontSize: 24, lineSpacing: 34, lineSpacingVariation: 0, edgeVariation: 0, inkColor: '#222244', wordSpacing: 5,
+        letterSpacing: 0, wordSpacingVariation: 0, topMargin: 70, leftMargin: 70, brightness: 1.1, contrast: 1,
+        vignette: 0, scanStrength: 0, focusBlur: 0, lineJitter: 0, paperColor: '#ffffff', paperTexture: 'clean',
+        inkOpacity: 0.95, textTilt: 0, characterVariation: 0, marginLineColor: '#dc5050', showMarginLines: false,
         showRuledLines: false, lineColor: '#96a0af', pageBorderRadius: 4,
         headerStyle: 'none', dateText: '', titleText: '', showPageNumber: true,
         enableMarkdown: true, enableLatex: true
     },
     vintage: {
         label: '📜 Vintage',
-        fontSize: 21, lineSpacing: 31, inkColor: '#2a1a0a', wordSpacing: 4,
-        letterSpacing: 0.3, topMargin: 85, leftMargin: 88, brightness: 0.92, contrast: 1.1,
-        vignette: 0.35, lineJitter: 1.2, paperColor: '#f0e6d0', paperTexture: 'parchment',
-        inkOpacity: 0.85, textTilt: -1, marginLineColor: '#a06030', showMarginLines: true,
+        fontSize: 21, lineSpacing: 31, lineSpacingVariation: 45, edgeVariation: 22, inkColor: '#2a1a0a', wordSpacing: 4,
+        letterSpacing: 0.3, wordSpacingVariation: 60, topMargin: 85, leftMargin: 88, brightness: 0.92, contrast: 1.1,
+        vignette: 0.35, scanStrength: 40, focusBlur: 1.0, lineJitter: 1.2, paperColor: '#f0e6d0', paperTexture: 'parchment',
+        inkOpacity: 0.85, textTilt: -1, characterVariation: 60, marginLineColor: '#a06030', showMarginLines: true,
         showRuledLines: true, lineColor: '#b09878', pageBorderRadius: 2,
         headerStyle: 'dateonly', dateText: '', titleText: '', showPageNumber: true,
         enableMarkdown: true, enableLatex: true
@@ -70,20 +70,27 @@ function getSettings() {
     return {
         fontSize: parseInt(val('fontSize', 22)),
         lineSpacing: parseInt(val('lineSpacing', 32)),
+        lineSpacingVariation: parseFloat(val('lineSpacingVariation', 40)),
         inkColor: val('inkColor', '#1a1a6e'),
         wordSpacing: parseInt(val('wordSpacing', 4)),
+        wordSpacingVariation: parseFloat(val('wordSpacingVariation', 40)),
         letterSpacing: parseFloat(val('letterSpacing', 0)),
         topMargin: parseInt(val('topMargin', 80)),
         leftMargin: parseInt(val('leftMargin', 88)),
         rightMargin: parseInt(val('rightMargin', 30)),
-        edgeVariation: parseInt(val('edgeVariation', 0)),
+        edgeVariation: parseInt(val('edgeVariation', 18)),
         brightness: parseFloat(val('brightness', 1.0)),
         contrast: parseFloat(val('contrast', 1.0)),
         vignette: parseFloat(val('vignette', 0)),
+        scanStrength: parseFloat(val('scanStrength', 28)),
+        focusBlur: parseFloat(val('focusBlur', 0.8)),
         paperColor: val('paperColor', '#fdfaf5'),
         paperTexture: val('paperTexture', 'none'),
         inkOpacity: parseFloat(val('inkOpacity', 1.0)),
         textTilt: parseFloat(val('textTilt', 0)),
+        characterVariation: parseFloat(val('characterVariation', 45)),
+        pressureVariation: parseFloat(val('pressureVariation', 0)),
+        inkVariation: parseFloat(val('inkVariation', 0)),
         lineJitter: parseFloat(val('lineJitter', 0.5)),
         marginLineColor: val('marginLineColor', '#dc5050'),
         showMarginLines: checked('showMarginLines', true),
@@ -188,18 +195,26 @@ function applyPreset(presetName) {
 
     setVal('fontSize', preset.fontSize);
     setVal('lineSpacing', preset.lineSpacing);
+    setVal('lineSpacingVariation', preset.lineSpacingVariation !== undefined ? preset.lineSpacingVariation : 40);
+    setVal('edgeVariation', preset.edgeVariation !== undefined ? preset.edgeVariation : 18);
     setVal('inkColor', preset.inkColor);
     setVal('wordSpacing', preset.wordSpacing);
+    setVal('wordSpacingVariation', preset.wordSpacingVariation !== undefined ? preset.wordSpacingVariation : 40);
     setVal('letterSpacing', preset.letterSpacing);
     setVal('topMargin', preset.topMargin);
     setVal('leftMargin', preset.leftMargin || 88);
     setVal('brightness', preset.brightness);
     setVal('contrast', preset.contrast);
     setVal('vignette', preset.vignette !== undefined ? preset.vignette : 0);
+    setVal('scanStrength', preset.scanStrength !== undefined ? preset.scanStrength : 28);
+    setVal('focusBlur', preset.focusBlur !== undefined ? preset.focusBlur : 0.8);
     setVal('paperColor', preset.paperColor);
     setVal('paperTexture', preset.paperTexture);
     setVal('inkOpacity', preset.inkOpacity);
     setVal('textTilt', preset.textTilt);
+    setVal('characterVariation', preset.characterVariation !== undefined ? preset.characterVariation : 45);
+    setVal('pressureVariation', preset.pressureVariation !== undefined ? preset.pressureVariation : 0);
+    setVal('inkVariation', preset.inkVariation !== undefined ? preset.inkVariation : 0);
     setVal('lineJitter', preset.lineJitter !== undefined ? preset.lineJitter : 0.5);
     setVal('marginLineColor', preset.marginLineColor);
     setChecked('showMarginLines', preset.showMarginLines);

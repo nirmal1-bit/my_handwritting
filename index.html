@@ -17,7 +17,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     
     <!-- App Styles -->
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=5">
     <link rel="stylesheet" href="css/controls.css">
     <link rel="stylesheet" href="css/page.css">
     <link rel="stylesheet" href="css/renderer.css">
@@ -151,6 +151,13 @@
                         <span class="range-badge">4px</span>
                     </div>
                 </div>
+                <div class="control-row">
+                    <label>Word Spacing Variation</label>
+                    <div class="range-wrapper">
+                        <input type="range" id="wordSpacingVariation" min="0" max="100" value="40" step="1" data-suffix="%">
+                        <span class="range-badge">40%</span>
+                    </div>
+                </div>
                 <!-- Ink Color -->
                 <div class="control-row">
                     <label>Custom Ink Color</label>
@@ -192,6 +199,13 @@
                         <span class="range-badge">32px</span>
                     </div>
                 </div>
+                <div class="control-row">
+                    <label>Line Spacing Variation</label>
+                    <div class="range-wrapper">
+                        <input type="range" id="lineSpacingVariation" min="0" max="100" value="40" step="1" data-suffix="%">
+                        <span class="range-badge">40%</span>
+                    </div>
+                </div>
                 <!-- Top Margin -->
                 <div class="control-row">
                     <label>Top Margin</label>
@@ -220,8 +234,8 @@
                 <div class="control-row">
                     <label>Uneven Left & Right Edges</label>
                     <div class="range-wrapper">
-                        <input type="range" id="edgeVariation" min="0" max="30" value="0" step="1" data-suffix="px">
-                        <span class="range-badge">0px</span>
+                        <input type="range" id="edgeVariation" min="0" max="30" value="18" step="1" data-suffix="px">
+                        <span class="range-badge">18px</span>
                     </div>
                 </div>
                 <!-- Text Tilt -->
@@ -230,6 +244,28 @@
                     <div class="range-wrapper">
                         <input type="range" id="textTilt" min="-5" max="5" value="0" step="0.5" data-suffix="°">
                         <span class="range-badge">0°</span>
+                    </div>
+                </div>
+                <!-- Per-character handwriting variation -->
+                <div class="control-row">
+                    <label>Character Variation</label>
+                    <div class="range-wrapper">
+                        <input type="range" id="characterVariation" min="0" max="100" value="45" step="1" data-suffix="%">
+                        <span class="range-badge">45%</span>
+                    </div>
+                </div>
+                <div class="control-row">
+                    <label>Pen Pressure Variation</label>
+                    <div class="range-wrapper">
+                        <input type="range" id="pressureVariation" min="0" max="100" value="0" step="1" data-suffix="%">
+                        <span class="range-badge">0%</span>
+                    </div>
+                </div>
+                <div class="control-row">
+                    <label>Ink Consistency</label>
+                    <div class="range-wrapper">
+                        <input type="range" id="inkVariation" min="0" max="100" value="0" step="1" data-suffix="%">
+                        <span class="range-badge">0%</span>
                     </div>
                 </div>
                 <!-- Line Jitter / Realism Humanizer -->
@@ -310,6 +346,20 @@
                     <div class="range-wrapper">
                         <input type="range" id="vignette" min="0" max="0.8" value="0" step="0.05">
                         <span class="range-badge">0</span>
+                    </div>
+                </div>
+                <div class="control-row">
+                    <label>Mobile Scan Look</label>
+                    <div class="range-wrapper">
+                        <input type="range" id="scanStrength" min="0" max="100" value="28" step="1" data-suffix="%">
+                        <span class="range-badge">28%</span>
+                    </div>
+                </div>
+                <div class="control-row">
+                    <label>Focus Blur</label>
+                    <div class="range-wrapper">
+                        <input type="range" id="focusBlur" min="0" max="3" value="0.8" step="0.1" data-suffix="px">
+                        <span class="range-badge">0.8px</span>
                     </div>
                 </div>
                 <!-- Page Border Radius -->
