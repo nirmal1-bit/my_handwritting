@@ -1,5 +1,8 @@
 // ── pdf.js – PDF download logic ──
 
+const PDF_RENDER_SCALE = 1.5;
+const PDF_JPEG_QUALITY = 0.92;
+
 async function downloadPDF() {
     if (window.location.protocol === 'file:') {
         showToast('Open the app at http://127.0.0.1:8000 to export PDFs.', 'error');
@@ -42,12 +45,12 @@ async function downloadPDF() {
             // Allow layout and custom fonts to settle before capturing this page.
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             const canvas = await html2canvas(clone, {
-                scale: 2, useCORS: true, backgroundColor: '#ffffff',
+                scale: PDF_RENDER_SCALE, useCORS: true, backgroundColor: '#ffffff',
                 width: paper.width, height: paper.height, windowWidth: paper.width,
                 logging: false
             });
             if (i > 0) pdf.addPage(paper.format, 'portrait');
-            pdf.addImage(canvas.toDataURL('image/jpeg', 0.98), 'JPEG', 0, 0, paper.widthMm, paper.heightMm);
+            pdf.addImage(canvas.toDataURL('image/jpeg', PDF_JPEG_QUALITY), 'JPEG', 0, 0, paper.widthMm, paper.heightMm);
         }
 
         pdf.save(`${customTitle}_handwritten.pdf`);
